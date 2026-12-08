@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palette: warm ivory, deep forest green, restrained orange and gold */
+  --color-ivory: #fbf7ee;
+  --color-ivory-deep: #f3ebdb;
+  --color-parchment: #ece1cb;
+  --color-forest: #1e3a2b;
+  --color-forest-deep: #132619;
+  --color-forest-soft: #3d5747;
+  --color-orange: #d46a1f;
+  --color-orange-text: #a24b12;
+  --color-gold: #b8923f;
+  --color-gold-soft: #d9c08a;
+  --color-gold-text: #7d5f1e;
+  --color-error: #a12a1f;
+  --color-error-bg: #fbeae6;
+  --color-success-bg: #eaf2ea;
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-forest);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: var(--color-gold-soft);
+    color: var(--color-forest-deep);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-orange);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Paper-like backdrop for the invitation */
+.invitation-surface {
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(217 192 138 / 0.3), transparent 60%),
+    radial-gradient(80% 60% at 100% 100%, rgb(212 106 31 / 0.07), transparent 70%),
+    var(--color-ivory);
+}
+
+/* Fine double rule framing the invitation card */
+.invitation-frame {
+  position: relative;
+}
+.invitation-frame::before,
+.invitation-frame::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.invitation-frame::before {
+  inset: 0;
+  border: 1px solid rgb(184 146 63 / 0.6);
+  border-radius: 1.5rem;
+}
+.invitation-frame::after {
+  inset: 6px;
+  border: 1px solid rgb(184 146 63 / 0.28);
+  border-radius: 1.2rem;
+}
+
+/* Keep anchor targets clear of the top edge */
+[id] {
+  scroll-margin-top: 1.25rem;
+}
+
+.spinner {
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

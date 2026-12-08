@@ -1,0 +1,119 @@
+import { eventConfig } from "@/config/event";
+import { MESSAGES } from "./messages";
+import { HONEYPOT_FIELD } from "./submit-constants";
+import { getFirstName, validateRsvp, type FieldErrors, type RsvpData } from "./validation";
+
+/**
+ * Framework-independent RSVP submission logic. The route handler supplies the
+ * database operations, so this can be tested without a network or database.
+ */
+
+export type CreateRsvpOutcome = "created" | "duplicate" | "capacity";
+
+export interface RsvpStore {
+  /** Returns true when the caller is within the limit. Throws on failure. */
+  hitRateLimit(key: string): Promise<boolean>;
+  /** Inserts one RSVP atomically. Throws on unexpected database failure. */
+  createRsvp(
+    record: RsvpData & { eventSlug: string; consentRecordedAt: string },
+  ): Promise<CreateRsvpOutcome>;
+}
+
+export interface SubmissionRequest {
+  body: unknown;
+  /** Hashed or opaque client key for rate limiting. Never a raw IP in logs. */
+  rateLimitKey: string;
+}
+
+export type SubmissionResponse =
+  | { status: 200; body: { ok: true; firstName: string; guestCount: number } }
+  | { status: 400; body: { ok: false; code: "validation"; message: string; fieldErrors: FieldErrors } }
+  | { status: 400; body: { ok: false; code: "bad_request"; message: string } }
+  | { status: 409; body: { ok: false; code: "duplicate"; message: string } }
+  | { status: 409; body: { ok: false; code: "capacity"; message: string } }
+  | { status: 429; body: { ok: false; code: "rate_limited"; message: string } }
+  | { status: 503; body: { ok: false; code: "unavailable"; message: string } };
+
+export { HONEYPOT_FIELD };
+
+export interface SubmissionDeps {
+  store: RsvpStore;
+  now?: () => Date;
+  /** Logs an error code only. Never pass guest details here. */
+  logError?: (code: string) => void;
+}
+
+/** Error codes from our store are safe to log; anything else is dropped. */
+function safeCode(error: unknown): string {
+  if (error instanceof Error && /^[A-Za-z0-9_:. -]{1,80}$/.test(error.message)) {
+    return ` (${error.message})`;
+  }
+  return "";
+}
+
+export async function handleRsvpSubmission(
+  request: SubmissionRequest,
+  { store, now = () => new Date(), logError = () => {} }: SubmissionDeps,
+): Promise<SubmissionResponse> {
+  const body = request.body;
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { status: 400, body: { ok: false, code: "bad_request", message: MESSAGES.badRequest } };
+  }
+
+  // Bots fill every field. Pretend success so they learn nothing, but store nothing.
+  const honeypot = (body as Record<string, unknown>)[HONEYPOT_FIELD];
+  if (typeof honeypot === "string" && honeypot.trim() !== "") {
+    const fake = validateRsvp(body);
+    return {
+      status: 200,
+      body: {
+        ok: true,
+        firstName: fake.ok ? getFirstName(fake.data.fullName) : "",
+        guestCount: fake.ok ? fake.data.guestCount : 1,
+      },
+    };
+  }
+
+  const result = validateRsvp(body);
+  if (!result.ok) {
+    return {
+      status: 400,
+      body: { ok: false, code: "validation", message: MESSAGES.validation, fieldErrors: result.errors },
+    };
+  }
+
+  try {
+    const allowed = await store.hitRateLimit(request.rateLimitKey);
+    if (!allowed) {
+      return { status: 429, body: { ok: false, code: "rate_limited", message: MESSAGES.rateLimited } };
+    }
+  } catch (error) {
+    logError(`rate_limit_failed${safeCode(error)}`);
+    return { status: 503, body: { ok: false, code: "unavailable", message: MESSAGES.unavailable } };
+  }
+
+  let outcome: CreateRsvpOutcome;
+  try {
+    outcome = await store.createRsvp({
+      ...result.data,
+      eventSlug: eventConfig.slug,
+      // Consent is recorded by the server at the moment of submission.
+      consentRecordedAt: now().toISOString(),
+    });
+  } catch (error) {
+    logError(`insert_failed${safeCode(error)}`);
+    return { status: 503, body: { ok: false, code: "unavailable", message: MESSAGES.unavailable } };
+  }
+
+  if (outcome === "duplicate") {
+    return { status: 409, body: { ok: false, code: "duplicate", message: MESSAGES.duplicate } };
+  }
+  if (outcome === "capacity") {
+    return { status: 409, body: { ok: false, code: "capacity", message: MESSAGES.capacity } };
+  }
+
+  return {
+    status: 200,
+    body: { ok: true, firstName: getFirstName(result.data.fullName), guestCount: result.data.guestCount },
+  };
+}
