@@ -25,12 +25,10 @@ describe("messages and event config", () => {
     );
   });
 
-  it("falls back to a Maps search until a verified pin is configured", () => {
-    expect(getDirectionsUrl()).toBe(
+  it("uses the verified Maps pin, with a search fallback when none is set", () => {
+    expect(getDirectionsUrl()).toBe("https://maps.app.goo.gl/tRrTLB1LzLf3SZF67");
+    expect(getDirectionsUrl({ ...eventConfig, venue: { ...eventConfig.venue, mapsPinUrl: null } })).toBe(
       "https://www.google.com/maps/search/?api=1&query=Hotel%20Daspalla%20Hyderabad",
-    );
-    expect(getDirectionsUrl({ ...eventConfig, venue: { ...eventConfig.venue, mapsPinUrl: "https://maps.app.goo.gl/x" } })).toBe(
-      "https://maps.app.goo.gl/x",
     );
   });
 

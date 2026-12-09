@@ -1,13 +1,12 @@
-import { Ornament } from "@/components/Ornament";
+import { LineArt } from "@/components/LineArt";
 import { RsvpForm } from "@/components/RsvpForm";
 import { Wordmark } from "@/components/Wordmark";
+import { YearsSeal } from "@/components/YearsSeal";
 import {
   ArrowDownIcon,
   ArrowIcon,
   BookIcon,
-  CalendarIcon,
   ChatIcon,
-  ClockIcon,
   FilmIcon,
   HeartIcon,
   PhoneIcon,
@@ -18,8 +17,25 @@ import { getCountryOptions } from "@/lib/rsvp/countries";
 
 const highlightIcons = [FilmIcon, BookIcon, HeartIcon];
 
+/** Renders the anniversary message with "12 years" emphasised, as on the printed card. */
+function AnniversaryMessage({ text }: { text: string }) {
+  const match = text.match(/(\d+\s+years)/i);
+  if (!match || match.index === undefined) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, match.index)}
+      <em className="font-bold text-orange-text">{match[1]}</em>
+      {text.slice(match.index + match[1].length)}
+    </>
+  );
+}
+
+function RuleBlock({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={`border-l-[3px] border-orange pl-4 sm:pl-5 ${className}`}>{children}</div>;
+}
+
 export default function Home() {
-  const { contact, evening, rsvp } = eventConfig;
+  const { contact, evening, rsvp, organisation, website } = eventConfig;
   const venueLines = getVenueLines();
   // Built on the server so option labels match exactly between server and browser.
   const countries = getCountryOptions();
@@ -28,113 +44,120 @@ export default function Home() {
     <>
       <a
         href="#rsvp"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-forest focus:px-5 focus:py-3 focus:text-ivory"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-navy focus:px-5 focus:py-3 focus:text-cream"
       >
         Skip to RSVP form
       </a>
 
       <main>
         {/* 1–4. Invitation, event details, directions and call to action */}
-        <section
-          aria-labelledby="event-title"
-          className="invitation-surface px-3 pt-4 pb-12 sm:px-6 sm:pt-12 sm:pb-20"
-        >
-          <div className="invitation-frame mx-auto max-w-3xl px-5 pt-7 pb-7 sm:px-12 sm:pt-14 sm:pb-12">
-            <div className="flex flex-col items-center text-center">
-              <Wordmark className="motion-safe:animate-rise" />
+        <section aria-labelledby="event-title" className="paper relative overflow-hidden">
+          <LineArt className="pointer-events-none absolute top-0 -right-16 h-[30rem] w-40 opacity-50 sm:-right-6 sm:h-[36rem] sm:w-56 sm:opacity-70 lg:inset-y-0 lg:right-0 lg:h-full lg:w-[34%] lg:opacity-100" />
 
-              <Ornament className="mt-5 sm:mt-7 motion-safe:animate-rise [animation-delay:120ms]" />
+          <div className="relative mx-auto max-w-6xl px-5 pt-6 pb-12 sm:px-10 sm:pt-10 sm:pb-20 lg:pb-24">
+            <header className="flex items-start justify-between gap-4 motion-safe:animate-rise">
+              <Wordmark priority className="w-[13.5rem] sm:w-[20rem]" />
+              <YearsSeal className="size-[4.5rem] shrink-0 sm:size-28 lg:hidden" />
+            </header>
 
-              <p className="mt-4 text-sm font-semibold tracking-[0.3em] text-orange-text uppercase sm:mt-6 motion-safe:animate-rise [animation-delay:180ms]">
-                You’re invited
-              </p>
-
-              <h1
-                id="event-title"
-                className="mt-3 font-display text-[2.6rem] leading-[1.02] font-semibold tracking-[0.02em] text-forest sm:text-7xl motion-safe:animate-rise [animation-delay:240ms]"
-              >
-                DEEP ELEVATE <span className="text-gold-text">2026</span>
-              </h1>
-
-              <p className="mt-3 font-display text-2xl text-forest-soft italic sm:text-3xl motion-safe:animate-rise [animation-delay:300ms]">
+            <div className="mt-8 max-w-xl sm:mt-12 lg:mt-14 lg:max-w-[38rem]">
+              <p className="font-display text-2xl text-navy sm:text-3xl motion-safe:animate-rise [animation-delay:100ms]">
                 {eventConfig.tagline}
               </p>
+              <div
+                className="mt-4 h-[3px] w-24 bg-orange motion-safe:animate-rise [animation-delay:140ms]"
+                aria-hidden="true"
+              />
 
-              <p className="mt-4 max-w-md text-lg leading-relaxed text-forest sm:mt-5 sm:text-xl motion-safe:animate-rise [animation-delay:360ms]">
-                {eventConfig.anniversaryMessage}
+              <p className="mt-7 text-sm font-semibold tracking-[0.28em] text-orange-text uppercase motion-safe:animate-rise [animation-delay:180ms]">
+                You’re invited
               </p>
-            </div>
+              <h1
+                id="event-title"
+                className="mt-2 font-display font-medium text-navy motion-safe:animate-rise [animation-delay:220ms]"
+              >
+                <span className="block text-[3.6rem] leading-[0.95] sm:text-8xl">DEEP</span>
+                <span className="block text-[3.6rem] leading-[0.95] sm:text-8xl">ELEVATE</span>
+                <span className="mt-3 block text-3xl tracking-[0.35em] sm:text-4xl">2026</span>
+              </h1>
 
-            {/* 2. Event information */}
-            <div className="mt-6 rounded-2xl border border-gold/35 bg-white/70 p-4 shadow-[0_18px_40px_-28px_rgb(19_38_25/0.45)] backdrop-blur-[2px] sm:mt-10 sm:p-7 motion-safe:animate-rise [animation-delay:420ms]">
-              <h2 className="sr-only">Event details</h2>
-              <dl className="grid gap-4 sm:grid-cols-3 sm:gap-6">
-                <Detail icon={<CalendarIcon />} label="Date">
-                  {eventConfig.date.display}
-                </Detail>
-                <Detail icon={<ClockIcon />} label="Time">
-                  {getTimeDisplay()}
-                </Detail>
-                <Detail icon={<PinIcon />} label="Venue">
-                  {venueLines.map((line) => (
-                    <span key={line} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </Detail>
-              </dl>
+              {/* 2. Event information */}
+              <RuleBlock className="mt-9 motion-safe:animate-rise [animation-delay:300ms]">
+                <h2 className="sr-only">Event details</h2>
+                <dl>
+                  <dt className="sr-only">Date</dt>
+                  <dd className="text-[1.45rem] leading-tight font-bold text-navy sm:text-3xl">
+                    {eventConfig.date.display}
+                  </dd>
+                  <dt className="sr-only">Time</dt>
+                  <dd className="mt-1 text-xl text-navy sm:text-2xl">{getTimeDisplay()}</dd>
+                  <dt className="sr-only">Venue</dt>
+                  <dd className="mt-4 text-xl text-navy sm:text-2xl">
+                    {venueLines.map((line, i) => (
+                      <span key={line} className="block">
+                        {i === 0 ? `at ${line}` : line}
+                      </span>
+                    ))}
+                  </dd>
+                </dl>
 
-              {rsvp.deadlineDisplay && (
-                <p className="mt-5 border-t border-gold/25 pt-4 text-center text-sm text-forest-soft">
-                  Kindly respond by{" "}
-                  <strong className="font-semibold text-forest">{rsvp.deadlineDisplay}</strong>.
-                </p>
-              )}
-
-              {/* 3. Directions */}
-              <div className="mt-4 flex justify-center border-t border-gold/25 pt-3 sm:mt-5 sm:justify-end sm:pt-4">
+                {/* 3. Directions */}
                 <a
                   href={getDirectionsUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 rounded-full px-3 py-2 font-semibold text-orange-text underline decoration-orange/40 underline-offset-4 transition-colors hover:text-forest hover:decoration-forest"
+                  className="group mt-3 inline-flex items-center gap-2 py-1 font-semibold text-orange-text underline decoration-orange/50 decoration-2 underline-offset-4 transition-colors hover:text-navy hover:decoration-navy"
                 >
                   <PinIcon width={18} height={18} />
                   Get directions
                   <ArrowIcon className="transition-transform group-hover:translate-x-0.5" />
                   <span className="sr-only">(opens Google Maps in a new tab)</span>
                 </a>
+
+                {rsvp.deadlineDisplay && (
+                  <p className="mt-3 text-navy-soft">
+                    Kindly respond by <strong className="text-navy">{rsvp.deadlineDisplay}</strong>.
+                  </p>
+                )}
+              </RuleBlock>
+
+              <RuleBlock className="mt-7 motion-safe:animate-rise [animation-delay:360ms]">
+                <p className="text-xl leading-snug text-navy sm:text-2xl">
+                  <AnniversaryMessage text={eventConfig.anniversaryMessage} />
+                </p>
+              </RuleBlock>
+
+              {/* 4. Primary call to action */}
+              <div className="mt-9 motion-safe:animate-rise [animation-delay:420ms]">
+                <a
+                  href="#rsvp"
+                  className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-orange-deep px-6 py-4 text-[1.05rem] font-semibold whitespace-nowrap text-white shadow-[0_12px_28px_-12px_rgb(194_80_26/0.7)] transition-colors hover:bg-orange-text sm:w-auto sm:px-9 sm:text-lg"
+                >
+                  Confirm your attendance
+                  <ArrowDownIcon />
+                </a>
               </div>
             </div>
 
-            {/* 4. Primary call to action */}
-            <div className="mt-6 flex justify-center sm:mt-8 motion-safe:animate-rise [animation-delay:500ms]">
-              <a
-                href="#rsvp"
-                className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-forest px-5 py-4 text-[1.05rem] font-semibold whitespace-nowrap text-ivory shadow-[0_10px_30px_-12px_rgb(19_38_25/0.65)] ring-1 ring-gold/40 transition-colors hover:bg-forest-deep sm:w-auto sm:px-8 sm:text-lg"
-              >
-                Confirm your attendance
-                <ArrowDownIcon />
-              </a>
-            </div>
+            <YearsSeal className="absolute top-12 right-[36%] hidden size-32 lg:block" />
           </div>
         </section>
 
         {/* 5. About the evening */}
-        <section aria-labelledby="evening-title" className="bg-ivory-deep px-4 py-16 sm:px-6 sm:py-24">
-          <div className="mx-auto max-w-4xl">
-            <div className="mx-auto max-w-2xl text-center">
-              <p className="text-sm font-semibold tracking-[0.3em] text-orange-text uppercase">
+        <section aria-labelledby="evening-title" className="bg-cream px-5 py-16 sm:px-10 sm:py-24">
+          <div className="mx-auto max-w-5xl">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold tracking-[0.28em] text-orange-text uppercase">
                 The evening
               </p>
               <h2
                 id="evening-title"
-                className="mt-3 font-display text-4xl leading-tight font-semibold text-forest sm:text-5xl"
+                className="mt-3 font-display text-4xl leading-tight font-medium text-navy sm:text-5xl"
               >
                 {evening.heading}
               </h2>
-              <Ornament className="mx-auto mt-5" />
-              <p className="mt-6 text-lg leading-relaxed text-forest-soft">{evening.intro}</p>
+              <div className="mt-5 h-[3px] w-20 bg-orange" aria-hidden="true" />
+              <p className="mt-6 text-lg leading-relaxed text-navy-soft">{evening.intro}</p>
             </div>
 
             <ul className="mt-12 grid gap-5 sm:grid-cols-3">
@@ -143,15 +166,13 @@ export default function Home() {
                 return (
                   <li
                     key={item.title}
-                    className="rounded-2xl border border-gold/30 bg-ivory p-6 text-center shadow-[0_14px_30px_-26px_rgb(19_38_25/0.5)]"
+                    className="rounded-2xl border-t-[3px] border-orange bg-white p-6 shadow-[0_16px_34px_-28px_rgb(26_57_78/0.5)]"
                   >
-                    <span className="mx-auto flex size-12 items-center justify-center rounded-full border border-gold/50 text-orange-text">
+                    <span className="flex size-12 items-center justify-center rounded-full bg-sun/25 text-orange-text">
                       <Icon />
                     </span>
-                    <h3 className="mt-4 font-display text-2xl font-semibold text-forest">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 leading-relaxed text-forest-soft">{item.body}</p>
+                    <h3 className="mt-4 font-display text-2xl font-medium text-navy">{item.title}</h3>
+                    <p className="mt-2 leading-relaxed text-navy-soft">{item.body}</p>
                   </li>
                 );
               })}
@@ -160,23 +181,21 @@ export default function Home() {
         </section>
 
         {/* 6. RSVP */}
-        <section id="rsvp" aria-labelledby="rsvp-title" className="px-4 py-16 sm:px-6 sm:py-24">
+        <section id="rsvp" aria-labelledby="rsvp-title" className="paper px-5 py-16 sm:px-10 sm:py-24">
           <div className="mx-auto max-w-xl">
-            <div className="text-center">
-              <p className="text-sm font-semibold tracking-[0.3em] text-orange-text uppercase">RSVP</p>
-              <h2
-                id="rsvp-title"
-                className="mt-3 font-display text-4xl leading-tight font-semibold text-forest sm:text-5xl"
-              >
-                Confirm your attendance
-              </h2>
-              <Ornament className="mx-auto mt-5" />
-              <p className="mt-5 text-lg leading-relaxed text-forest-soft">
-                Please let us know if you will be joining us on {eventConfig.date.dayMonth}.
-              </p>
-            </div>
+            <p className="text-sm font-semibold tracking-[0.28em] text-orange-text uppercase">RSVP</p>
+            <h2
+              id="rsvp-title"
+              className="mt-3 font-display text-4xl leading-tight font-medium text-navy sm:text-5xl"
+            >
+              Confirm your attendance
+            </h2>
+            <div className="mt-5 h-[3px] w-20 bg-orange" aria-hidden="true" />
+            <p className="mt-5 text-lg leading-relaxed text-navy-soft">
+              Please let us know if you will be joining us on {eventConfig.date.dayMonth}.
+            </p>
 
-            <div className="mt-10 rounded-3xl border border-gold/30 bg-white/80 p-5 shadow-[0_24px_60px_-40px_rgb(19_38_25/0.55)] sm:p-9">
+            <div className="mt-10 rounded-3xl border border-navy/10 bg-white p-5 shadow-[0_24px_60px_-40px_rgb(26_57_78/0.55)] sm:p-9">
               <RsvpForm countries={countries} />
             </div>
           </div>
@@ -184,18 +203,19 @@ export default function Home() {
       </main>
 
       {/* 7. Footer */}
-      <footer className="bg-forest px-4 py-12 text-ivory sm:px-6">
-        <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
-          <p className="text-base leading-relaxed text-ivory/90">
+      <footer className="bg-navy px-5 py-12 text-cream sm:px-10">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 text-center">
+          <Wordmark variant="dark" className="w-[13rem]" />
+          <p className="text-base leading-relaxed text-cream/90">
             For enquiries or changes to your RSVP:{" "}
-            <span className="whitespace-nowrap font-semibold text-ivory">
+            <span className="font-semibold whitespace-nowrap text-white">
               {contact.name} · {contact.phoneDisplay}
             </span>
           </p>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <a
               href={contact.phoneHref}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-gold-soft/60 px-6 py-3 font-semibold text-ivory transition-colors hover:bg-ivory hover:text-forest"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-sun/70 px-6 py-3 font-semibold text-white transition-colors hover:bg-sun hover:text-navy"
             >
               <PhoneIcon />
               Call {contact.name}
@@ -204,41 +224,27 @@ export default function Home() {
               href={contact.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-gold-soft/60 px-6 py-3 font-semibold text-ivory transition-colors hover:bg-ivory hover:text-forest"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-sun/70 px-6 py-3 font-semibold text-white transition-colors hover:bg-sun hover:text-navy"
             >
               <ChatIcon />
               WhatsApp {contact.name}
               <span className="sr-only">(opens WhatsApp)</span>
             </a>
           </div>
-          <div className="mt-4 h-px w-24 bg-gold-soft/40" aria-hidden="true" />
-          <p className="text-sm text-ivory/70">
-            {eventConfig.organisation.shortName} · {eventConfig.organisation.fullName}
+          <div className="h-px w-24 bg-sun/50" aria-hidden="true" />
+          <p className="text-sm text-cream/75">
+            {organisation.fullName} ·{" "}
+            <a
+              href={website.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-sun/60 underline-offset-4 hover:text-white"
+            >
+              {website.display}
+            </a>
           </p>
         </div>
       </footer>
     </>
-  );
-}
-
-function Detail({
-  icon,
-  label,
-  children,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-start gap-3.5 sm:flex-col sm:items-center sm:text-center">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-forest text-gold-soft sm:size-11">
-        {icon}
-      </span>
-      <div>
-        <dt className="text-xs font-semibold tracking-[0.2em] text-gold-text uppercase">{label}</dt>
-        <dd className="mt-1 text-lg leading-snug font-medium text-forest-deep">{children}</dd>
-      </div>
-    </div>
   );
 }

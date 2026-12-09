@@ -26,7 +26,7 @@ export interface SubmissionRequest {
 }
 
 export type SubmissionResponse =
-  | { status: 200; body: { ok: true; firstName: string; guestCount: number } }
+  | { status: 200; body: { ok: true; firstName: string; guestCount: number; emailSent: boolean } }
   | { status: 400; body: { ok: false; code: "validation"; message: string; fieldErrors: FieldErrors } }
   | { status: 400; body: { ok: false; code: "bad_request"; message: string } }
   | { status: 409; body: { ok: false; code: "duplicate"; message: string } }
@@ -41,6 +41,14 @@ export interface SubmissionDeps {
   now?: () => Date;
   /** Logs an error code only. Never pass guest details here. */
   logError?: (code: string) => void;
+  /**
+   * Sends the confirmation email after a successful save. Returns whether it
+   * was sent. Must not throw; the RSVP stands even if email fails.
+   */
+  sendConfirmation?: (
+    to: string,
+    details: { firstName: string; guestCount: number },
+  ) => Promise<boolean>;
 }
 
 /** Error codes from our store are safe to log; anything else is dropped. */
@@ -53,7 +61,7 @@ function safeCode(error: unknown): string {
 
 export async function handleRsvpSubmission(
   request: SubmissionRequest,
-  { store, now = () => new Date(), logError = () => {} }: SubmissionDeps,
+  { store, now = () => new Date(), logError = () => {}, sendConfirmation }: SubmissionDeps,
 ): Promise<SubmissionResponse> {
   const body = request.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -70,6 +78,7 @@ export async function handleRsvpSubmission(
         ok: true,
         firstName: fake.ok ? getFirstName(fake.data.fullName) : "",
         guestCount: fake.ok ? fake.data.guestCount : 1,
+        emailSent: false,
       },
     };
   }
@@ -112,8 +121,21 @@ export async function handleRsvpSubmission(
     return { status: 409, body: { ok: false, code: "capacity", message: MESSAGES.capacity } };
   }
 
+  const firstName = getFirstName(result.data.fullName);
+  let emailSent = false;
+  if (sendConfirmation) {
+    try {
+      emailSent = await sendConfirmation(result.data.email, {
+        firstName,
+        guestCount: result.data.guestCount,
+      });
+    } catch {
+      logError("email_failed");
+    }
+  }
+
   return {
     status: 200,
-    body: { ok: true, firstName: getFirstName(result.data.fullName), guestCount: result.data.guestCount },
+    body: { ok: true, firstName, guestCount: result.data.guestCount, emailSent },
   };
 }

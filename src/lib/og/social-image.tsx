@@ -6,33 +6,53 @@ import { eventConfig, getTimeDisplay } from "@/config/event";
 export const SOCIAL_IMAGE_SIZE = { width: 1200, height: 630 };
 export const SOCIAL_IMAGE_ALT = eventConfig.seo.ogImageAlt;
 
-const IVORY = "#fbf7ee";
-const FOREST = "#1e3a2b";
-const FOREST_SOFT = "#3d5747";
-const ORANGE = "#a24b12";
-const GOLD = "#b8923f";
-const GOLD_TEXT = "#7d5f1e";
+const PAPER = "#fffaf2";
+const NAVY = "#1a394e";
+const ORANGE = "#f46c24";
+const ORANGE_TEXT = "#b84a12";
 
-async function loadFonts() {
-  const dir = join(process.cwd(), "src/assets/fonts");
-  const [display, italic, sans] = await Promise.all([
-    readFile(join(dir, "CormorantGaramond-SemiBold.ttf")),
-    readFile(join(dir, "CormorantGaramond-MediumItalic.ttf")),
-    readFile(join(dir, "Inter-Medium.ttf")),
+async function loadAssets() {
+  const fontDir = join(process.cwd(), "src/assets/fonts");
+  const [display, sans, sansBold, logo] = await Promise.all([
+    readFile(join(fontDir, "PlayfairDisplay-Medium.ttf")),
+    readFile(join(fontDir, "Montserrat-Medium.ttf")),
+    readFile(join(fontDir, "Montserrat-SemiBold.ttf")),
+    eventConfig.organisation.logo.src
+      ? readFile(join(process.cwd(), "public", eventConfig.organisation.logo.src))
+      : Promise.resolve(null),
   ]);
-  return [
-    { name: "Cormorant", data: display, weight: 600 as const, style: "normal" as const },
-    { name: "Cormorant", data: italic, weight: 500 as const, style: "italic" as const },
-    { name: "Inter", data: sans, weight: 500 as const, style: "normal" as const },
-  ];
+  return {
+    fonts: [
+      { name: "Playfair", data: display, weight: 500 as const, style: "normal" as const },
+      { name: "Montserrat", data: sans, weight: 500 as const, style: "normal" as const },
+      { name: "Montserrat", data: sansBold, weight: 600 as const, style: "normal" as const },
+    ],
+    logoDataUrl: logo ? `data:image/png;base64,${logo.toString("base64")}` : null,
+  };
 }
 
 // Read once when the module loads, so the image can be prerendered at build time.
-const fonts = await loadFonts();
+const assets = await loadAssets();
 
-/** WhatsApp/Open Graph preview in the site's visual style. */
+function lines(base: number, color: string, mid: number) {
+  return Array.from({ length: 6 }, (_, i) => {
+    const d = i * 10;
+    return (
+      <path
+        key={`${color}${i}`}
+        d={`M${base + d} -10 C${base + d} 180 ${mid + d} 200 ${mid + d} 330 S${base + d} 480 ${base + d} 640`}
+        stroke={color}
+        strokeWidth={1.6}
+        fill="none"
+      />
+    );
+  });
+}
+
+/** WhatsApp/Open Graph preview in the style of the printed invitation. */
 export async function renderSocialImage() {
-  const { organisation, date, venue, tagline } = eventConfig;
+  const { date, venue, tagline, organisation } = eventConfig;
+  const { fonts, logoDataUrl } = assets;
 
   return new ImageResponse(
     (
@@ -41,67 +61,41 @@ export async function renderSocialImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          background: `radial-gradient(120% 80% at 50% 0%, rgba(217,192,138,0.45), ${IVORY} 62%)`,
-          padding: 28,
-          fontFamily: "Inter",
+          position: "relative",
+          background: PAPER,
+          fontFamily: "Montserrat",
+          color: NAVY,
         }}
       >
-        <div
-          style={{
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            border: `2px solid ${GOLD}`,
-            borderRadius: 28,
-            padding: "40px 60px",
-            position: "relative",
-          }}
+        <svg
+          width="300"
+          height="630"
+          viewBox="0 0 300 630"
+          style={{ position: "absolute", right: 0, top: 0, opacity: 0.9 }}
         >
-          <div
-            style={{
-              position: "absolute",
-              inset: 10,
-              border: "1px solid rgba(184,146,63,0.4)",
-              borderRadius: 20,
-              display: "flex",
-            }}
-          />
-          <div
-            style={{
-              display: "flex",
-              fontFamily: "Cormorant",
-              fontSize: 34,
-              letterSpacing: 8,
-              color: FOREST,
-            }}
-          >
-            <span style={{ fontWeight: 600 }}>{organisation.shortName.split(" ")[0]?.toUpperCase()}</span>
-            <span style={{ marginLeft: 14, color: ORANGE, fontWeight: 600 }}>
-              {organisation.shortName.split(" ").slice(1).join(" ")}
-            </span>
+          {lines(150, ORANGE, 60)}
+          {lines(215, NAVY, 150)}
+        </svg>
+
+        <div style={{ display: "flex", flexDirection: "column", padding: "56px 64px", width: 860 }}>
+          {logoDataUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoDataUrl} width={330} height={98} alt="" />
+          ) : (
+            <div style={{ fontSize: 40, letterSpacing: 10 }}>{organisation.shortName}</div>
+          )}
+          <div style={{ display: "flex", marginTop: 28, fontFamily: "Playfair", fontSize: 34 }}>
+            {tagline}
           </div>
-          <div style={{ display: "flex", alignItems: "center", marginTop: 18 }}>
-            <div style={{ width: 90, height: 1, background: GOLD, display: "flex" }} />
-            <div
-              style={{
-                width: 14,
-                height: 14,
-                background: "#d46a1f",
-                transform: "rotate(45deg)",
-                margin: "0 16px",
-                display: "flex",
-              }}
-            />
-            <div style={{ width: 90, height: 1, background: GOLD, display: "flex" }} />
-          </div>
+          <div style={{ display: "flex", width: 110, height: 4, background: ORANGE, marginTop: 14 }} />
           <div
             style={{
+              display: "flex",
               marginTop: 22,
-              fontSize: 24,
-              letterSpacing: 7,
-              color: ORANGE,
+              fontSize: 22,
+              letterSpacing: 6,
+              color: ORANGE_TEXT,
+              fontWeight: 600,
               textTransform: "uppercase",
             }}
           >
@@ -110,48 +104,52 @@ export async function renderSocialImage() {
           <div
             style={{
               display: "flex",
-              marginTop: 6,
-              fontFamily: "Cormorant",
-              fontWeight: 600,
-              fontSize: 112,
+              alignItems: "baseline",
+              marginTop: 4,
+              fontFamily: "Playfair",
+              fontSize: 84,
               lineHeight: 1,
-              color: FOREST,
             }}
           >
-            DEEP ELEVATE<span style={{ marginLeft: 26, color: GOLD_TEXT }}>2026</span>
-          </div>
-          <div
-            style={{
-              marginTop: 10,
-              fontFamily: "Cormorant",
-              fontStyle: "italic",
-              fontWeight: 500,
-              fontSize: 40,
-              color: FOREST_SOFT,
-            }}
-          >
-            {tagline}
+            DEEP ELEVATE
+            <span style={{ fontSize: 52, letterSpacing: 14, marginLeft: 24 }}>2026</span>
           </div>
           <div
             style={{
               display: "flex",
-              alignItems: "center",
-              marginTop: 34,
-              padding: "16px 36px",
-              borderRadius: 999,
-              background: FOREST,
-              color: IVORY,
-              fontSize: 28,
+              flexDirection: "column",
+              marginTop: 30,
+              paddingLeft: 20,
+              borderLeft: `4px solid ${ORANGE}`,
             }}
           >
-            <span>{date.short}</span>
-            <span style={{ margin: "0 18px", color: "#d9c08a" }}>·</span>
-            <span>{getTimeDisplay()}</span>
-            <span style={{ margin: "0 18px", color: "#d9c08a" }}>·</span>
-            <span>
-              {venue.name}, {venue.city}
-            </span>
+            <div style={{ display: "flex", fontSize: 34, fontWeight: 600 }}>{date.display}</div>
+            <div style={{ display: "flex", fontSize: 28, marginTop: 6 }}>
+              {getTimeDisplay()} · {venue.name}, {venue.city}
+            </div>
           </div>
+        </div>
+
+        <div
+          style={{
+            position: "absolute",
+            top: 44,
+            right: 330,
+            width: 118,
+            height: 118,
+            borderRadius: 999,
+            border: `2px solid ${NAVY}`,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            background: PAPER,
+          }}
+        >
+          <div style={{ display: "flex", width: 22, height: 2, background: ORANGE }} />
+          <div style={{ display: "flex", fontFamily: "Playfair", fontSize: 44, lineHeight: 1.1 }}>12</div>
+          <div style={{ display: "flex", fontFamily: "Playfair", fontSize: 14, letterSpacing: 3 }}>YEARS</div>
+          <div style={{ display: "flex", width: 22, height: 2, background: ORANGE, marginTop: 4 }} />
         </div>
       </div>
     ),

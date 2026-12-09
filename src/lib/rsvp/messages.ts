@@ -6,6 +6,10 @@ export function guestPhrase(count: number): string {
   return count === 1 ? "1 guest" : `${count} guests`;
 }
 
+export function emailSentMessage(email: string): string {
+  return `A confirmation email is on its way to ${email}. If you don’t see it, please check your spam folder.`;
+}
+
 export function successMessage(firstName: string, guestCount: number): string {
   const greeting = firstName ? `Thank you, ${firstName}!` : "Thank you!";
   return `${greeting} Your RSVP for ${nameInText} is confirmed for ${guestPhrase(guestCount)}, including you. We look forward to welcoming you on ${date.dayMonth}.`;

@@ -142,12 +142,34 @@ The migration creates:
 | `RSVP_RATE_LIMIT_MAX` | No | Submissions allowed per IP address per window. Default `10`. |
 | `RSVP_RATE_LIMIT_WINDOW_SECONDS` | No | Length of the rate-limit window in seconds. Default `600`. |
 | `RSVP_MAX_TOTAL_GUESTS` | No | Optional overall attendance limit. |
+| `RESEND_API_KEY` | For email | Server only. API key from Resend. Without it, no confirmation emails are sent. |
+| `RSVP_EMAIL_FROM` | For email | Sender, e.g. `DEEP Trust <events@deepindia.org>`. The domain must be verified in Resend. |
+| `RSVP_EMAIL_REPLY_TO` | No | Address that guest replies go to. |
 
 \* Set either `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY`.
 
 The site **does not use** the anon or publishable key, or any of the `POSTGRES_*`
 variables. If the Vercel–Supabase integration adds them, they can stay, but
 nothing in the browser talks to Supabase.
+
+## Confirmation emails
+
+After a guest's RSVP is saved, the site can email them a confirmation with the date,
+time, venue, a directions link and Phani's contact details. It uses
+[Resend](https://resend.com) and stays switched off until it is configured:
+
+1. Create a Resend account and add the sending domain (for example `deepindia.org`,
+   or a subdomain such as `events.deepindia.org`).
+2. Add the DNS records Resend shows (SPF and DKIM) at the domain's DNS provider and
+   wait for the domain to show as verified.
+3. Create an API key with "Sending access".
+4. In Vercel → Project → Settings → Environment Variables, add `RESEND_API_KEY` and
+   `RSVP_EMAIL_FROM` (and optionally `RSVP_EMAIL_REPLY_TO`) for Production, then redeploy.
+
+The guest only sees "A confirmation email is on its way" when Resend accepted the
+email. If sending fails, the RSVP is still saved and the guest still sees the normal
+success message; the server logs only `email_failed` with a status code, never the address.
+Each RSVP sends at most one email (an idempotency key is derived from the event and address).
 
 ## Deploying to Vercel from GitHub
 

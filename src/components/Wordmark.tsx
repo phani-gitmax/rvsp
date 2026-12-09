@@ -1,36 +1,39 @@
 import Image from "next/image";
 import { eventConfig } from "@/config/event";
 
-/**
- * DEEP Trust branding. Shows the official logo when one is configured in
- * src/config/event.ts, otherwise a typographic wordmark.
- */
-export function Wordmark({ className = "" }: { className?: string }) {
+/** DEEP Trust logo, or a text wordmark when no logo file is configured. */
+export function Wordmark({
+  variant = "light",
+  className = "",
+  priority = false,
+}: {
+  variant?: "light" | "dark";
+  className?: string;
+  priority?: boolean;
+}) {
   const { shortName, fullName, logo } = eventConfig.organisation;
+  const src = variant === "dark" ? logo.srcOnDark : logo.src;
 
-  if (logo.src) {
+  if (src) {
+    const [width, height] =
+      variant === "dark" ? [logo.darkWidth, logo.darkHeight] : [logo.width, logo.height];
     return (
-      <div className={`flex flex-col items-center gap-2 ${className}`}>
-        <Image src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} priority />
-        <p className="text-[0.7rem] tracking-[0.12em] text-forest-soft uppercase">{fullName}</p>
-      </div>
+      <Image
+        src={src}
+        alt={logo.alt}
+        width={width}
+        height={height}
+        priority={priority}
+        sizes="(min-width: 640px) 320px, 240px"
+        className={`h-auto ${className}`}
+      />
     );
   }
 
-  const [first, ...rest] = shortName.split(" ");
   return (
-    <div className={`flex flex-col items-center gap-1.5 ${className}`}>
-      <p className="font-display text-2xl leading-none font-bold tracking-[0.22em] text-forest uppercase sm:text-[1.7rem]">
-        <span>{first}</span>
-        {rest.length > 0 && (
-          <span className="ml-2 font-semibold tracking-[0.14em] text-orange-text normal-case">
-            {rest.join(" ")}
-          </span>
-        )}
-      </p>
-      <p className="max-w-[22rem] text-center text-[0.68rem] leading-snug tracking-[0.12em] text-forest-soft uppercase">
-        {fullName}
-      </p>
+    <div className={className}>
+      <p className="font-display text-2xl font-semibold tracking-[0.3em] uppercase">{shortName}</p>
+      <p className="text-[0.68rem] tracking-[0.1em] uppercase">{fullName}</p>
     </div>
   );
 }

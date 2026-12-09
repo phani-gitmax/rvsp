@@ -10,6 +10,9 @@ vi.mock("@/lib/supabase/rsvp-store", () => ({
   rateLimitKeyFor: (ip: string | null) => `key:${ip}`,
 }));
 
+const sendConfirmationEmail = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/email/send", () => ({ sendConfirmationEmail }));
+
 const { POST } = await import("@/app/api/rsvp/route");
 
 const valid = {
@@ -35,6 +38,7 @@ function post(body: unknown, headers: Record<string, string> = {}) {
 beforeEach(() => {
   store.hitRateLimit.mockReset().mockResolvedValue(true);
   store.createRsvp.mockReset().mockResolvedValue("created");
+  sendConfirmationEmail.mockReset().mockResolvedValue(false);
 });
 
 describe("POST /api/rsvp", () => {
@@ -42,7 +46,12 @@ describe("POST /api/rsvp", () => {
     const res = await post(valid);
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
-    expect(await res.json()).toEqual({ ok: true, firstName: "Ben", guestCount: 1 });
+    expect(await res.json()).toEqual({ ok: true, firstName: "Ben", guestCount: 1, emailSent: false });
+    expect(sendConfirmationEmail).toHaveBeenCalledWith(
+      "ben@example.com",
+      { firstName: "Ben", guestCount: 1 },
+      expect.any(Function),
+    );
     expect(store.hitRateLimit).toHaveBeenCalledWith("key:203.0.113.7");
   });
 

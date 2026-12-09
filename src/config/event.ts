@@ -13,15 +13,17 @@ export const eventConfig = {
     shortName: "DEEP Trust",
     fullName: "Disease Eradication through Education and Prevention Trust",
     /**
-     * Official logo. Leave `src` as null to show the text wordmark.
-     * To use the real logo, add the file to /public/brand/ and set, e.g.:
-     *   src: "/brand/deep-trust-logo.png", width: 160, height: 64
+     * Official logos in /public/brand. `src` is used on light backgrounds,
+     * `srcOnDark` in the navy footer. Set `src` to null to show a text wordmark.
      */
     logo: {
-      src: null as string | null,
-      alt: "DEEP Trust",
-      width: 160,
-      height: 64,
+      src: "/brand/deep-logo.png" as string | null,
+      srcOnDark: "/brand/deep-logo-white.png" as string | null,
+      alt: "DEEP — Disease Eradication through Education and Prevention Trust",
+      width: 1030,
+      height: 305,
+      darkWidth: 344,
+      darkHeight: 102,
     },
   },
 
@@ -65,7 +67,7 @@ export const eventConfig = {
      * A verified Google Maps pin URL. Until one is set, "Get directions"
      * uses a Google Maps search for `mapsSearchQuery`.
      */
-    mapsPinUrl: null as string | null,
+    mapsPinUrl: "https://maps.app.goo.gl/tRrTLB1LzLf3SZF67" as string | null,
     mapsSearchQuery: "Hotel Daspalla Hyderabad",
   },
 
@@ -105,6 +107,12 @@ export const eventConfig = {
         body: "Donation forms will be on the tables for anyone who wishes to support the work.",
       },
     ],
+  },
+
+  /** Organisation website, linked from the footer. */
+  website: {
+    url: "https://www.deepindia.org",
+    display: "www.deepindia.org",
   },
 
   seo: {

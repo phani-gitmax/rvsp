@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { eventConfig } from "@/config/event";
 import type { CountryOption } from "@/lib/rsvp/countries";
-import { MESSAGES, successMessage } from "@/lib/rsvp/messages";
+import { MESSAGES, emailSentMessage, successMessage } from "@/lib/rsvp/messages";
 import { HONEYPOT_FIELD } from "@/lib/rsvp/submit-constants";
 import {
   DEFAULT_COUNTRY,
@@ -65,9 +65,12 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
   const [status, setStatus] = useState<Status>("idle");
   const [formError, setFormError] = useState<string | null>(null);
   const [showSummary, setShowSummary] = useState(false);
-  const [confirmed, setConfirmed] = useState<{ firstName: string; guestCount: number } | null>(
-    null,
-  );
+  const [showPrivacy, setShowPrivacy] = useState(false);
+  const [confirmed, setConfirmed] = useState<{
+    firstName: string;
+    guestCount: number;
+    email: string | null;
+  } | null>(null);
 
   const inFlight = useRef(false);
   const honeypotRef = useRef<HTMLInputElement>(null);
@@ -145,6 +148,7 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
         code?: string;
         firstName?: string;
         guestCount?: number;
+        emailSent?: boolean;
         fieldErrors?: FieldErrors;
       } | null;
 
@@ -152,6 +156,8 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
         setConfirmed({
           firstName: data.firstName ?? "",
           guestCount: data.guestCount ?? check.data.guestCount,
+          // Mention the email only when the server confirms it was actually sent.
+          email: data.emailSent === true ? check.data.email : null,
         });
         setStatus("success");
         requestAnimationFrame(() => successRef.current?.focus());
@@ -182,28 +188,33 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
   if (status === "success" && confirmed) {
     return (
       <div
-        className="rounded-2xl border border-forest/15 bg-success-bg px-6 py-10 text-center sm:px-10"
+        className="rounded-2xl border border-navy/15 bg-success-bg px-6 py-10 text-center sm:px-10"
         role="status"
         aria-live="polite"
       >
-        <span className="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-forest text-ivory">
+        <span className="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-orange-deep text-white">
           <CheckIcon width={28} height={28} strokeWidth={2} />
         </span>
         <h3
           ref={successRef}
           tabIndex={-1}
-          className="font-display text-3xl font-semibold text-forest outline-none"
+          className="font-display text-3xl font-semibold text-navy outline-none"
         >
           RSVP confirmed
         </h3>
-        <p className="mx-auto mt-4 max-w-md text-lg leading-relaxed text-forest">
+        <p className="mx-auto mt-4 max-w-md text-lg leading-relaxed text-navy">
           {successMessage(confirmed.firstName, confirmed.guestCount)}
         </p>
-        <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-forest-soft">
+        {confirmed.email && (
+          <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-navy-soft">
+            {emailSentMessage(confirmed.email)}
+          </p>
+        )}
+        <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-navy-soft">
           Need to make a change? Contact {eventConfig.contact.name} on{" "}
           <a
             href={eventConfig.contact.phoneHref}
-            className="font-semibold text-forest underline decoration-gold underline-offset-4"
+            className="font-semibold text-navy underline decoration-orange underline-offset-4"
           >
             {eventConfig.contact.phoneDisplay}
           </a>
@@ -217,15 +228,15 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
   const summaryItems = FIELD_ORDER.filter((f) => errors[f]);
 
   const inputBase =
-    "block w-full rounded-xl border bg-white px-4 py-3 text-base text-forest-deep shadow-[inset_0_1px_2px_rgb(19_38_25/0.06)] transition-colors placeholder:text-forest-soft/60 focus:border-forest focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-orange disabled:opacity-60";
+    "block w-full rounded-xl border bg-white px-4 py-3 text-base text-navy-deep shadow-[inset_0_1px_2px_rgb(26_57_78/0.06)] transition-colors placeholder:text-navy-soft/60 focus:border-navy focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-orange disabled:opacity-60";
   const borderFor = (f: RsvpField) =>
-    errors[f] ? "border-error" : "border-forest/25 hover:border-forest/45";
+    errors[f] ? "border-error" : "border-navy/25 hover:border-navy/45";
   const describedBy = (f: RsvpField, extra?: string) =>
     [extra, errors[f] ? ids(`${f}-error`) : null].filter(Boolean).join(" ") || undefined;
 
   return (
     <form noValidate onSubmit={onSubmit} aria-describedby={ids("required-note")} className="space-y-6">
-      <p id={ids("required-note")} className="text-sm text-forest-soft">
+      <p id={ids("required-note")} className="text-sm text-navy-soft">
         All fields are required.
       </p>
 
@@ -272,7 +283,7 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
 
       {/* Full name */}
       <div>
-        <label htmlFor={ids("fullName")} className="mb-2 block font-semibold text-forest">
+        <label htmlFor={ids("fullName")} className="mb-2 block font-semibold text-navy">
           Full name
         </label>
         <input
@@ -297,7 +308,7 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
 
       {/* Email */}
       <div>
-        <label htmlFor={ids("email")} className="mb-2 block font-semibold text-forest">
+        <label htmlFor={ids("email")} className="mb-2 block font-semibold text-navy">
           Email address
         </label>
         <input
@@ -325,24 +336,24 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
 
       {/* Contact number */}
       <fieldset>
-        <legend className="mb-2 block font-semibold text-forest">Contact number</legend>
+        <legend className="mb-2 block font-semibold text-navy">Contact number</legend>
         <div className="flex gap-2">
           <div
-            className={`relative shrink-0 rounded-xl border bg-white transition-colors focus-within:border-forest focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-orange ${borderFor("phoneCountry")}`}
+            className={`relative shrink-0 rounded-xl border bg-white transition-colors focus-within:border-navy focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-orange ${borderFor("phoneCountry")}`}
           >
             {/* Compact visible label; the native select sits on top for full accessibility. */}
             <span
               aria-hidden="true"
-              className="pointer-events-none flex h-full items-center gap-1.5 py-3 pr-8 pl-3.5 text-base text-forest-deep"
+              className="pointer-events-none flex h-full items-center gap-1.5 py-3 pr-8 pl-3.5 text-base text-navy-deep"
             >
-              <span className="text-xs font-semibold tracking-wide text-forest-soft">
+              <span className="text-xs font-semibold tracking-wide text-navy-soft">
                 {selectedCountry?.code}
               </span>
               <span>{selectedCountry?.dialCode}</span>
             </span>
             <svg
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-forest-soft"
+              className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-navy-soft"
               width="14"
               height="14"
               viewBox="0 0 24 24"
@@ -398,7 +409,7 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
             />
           </div>
         </div>
-        <p id={ids("phone-hint")} className="mt-2 text-sm text-forest-soft">
+        <p id={ids("phone-hint")} className="mt-2 text-sm text-navy-soft">
           Choose your country code, then enter your number.
         </p>
         <FieldError id={ids("phoneCountry-error")} message={errors.phoneCountry} />
@@ -407,7 +418,7 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
 
       {/* Guest count */}
       <div>
-        <label htmlFor={ids("guestCount")} className="mb-2 block font-semibold text-forest">
+        <label htmlFor={ids("guestCount")} className="mb-2 block font-semibold text-navy">
           Total guests, including you
         </label>
         <div className="flex items-stretch gap-2">
@@ -417,7 +428,7 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
             disabled={submitting || Number(values.guestCount) <= LIMITS.guestMin}
             aria-label="Decrease number of guests"
             aria-controls={ids("guestCount")}
-            className="flex w-12 shrink-0 items-center justify-center rounded-xl border border-forest/25 bg-white text-2xl leading-none text-forest transition-colors hover:border-forest/45 hover:bg-ivory-deep disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex w-12 shrink-0 items-center justify-center rounded-xl border border-navy/25 bg-white text-2xl leading-none text-navy transition-colors hover:border-navy/45 hover:bg-cream-deep disabled:cursor-not-allowed disabled:opacity-40"
           >
             <span aria-hidden="true">−</span>
           </button>
@@ -445,12 +456,12 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
             disabled={submitting || Number(values.guestCount) >= LIMITS.guestMax}
             aria-label="Increase number of guests"
             aria-controls={ids("guestCount")}
-            className="flex w-12 shrink-0 items-center justify-center rounded-xl border border-forest/25 bg-white text-2xl leading-none text-forest transition-colors hover:border-forest/45 hover:bg-ivory-deep disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex w-12 shrink-0 items-center justify-center rounded-xl border border-navy/25 bg-white text-2xl leading-none text-navy transition-colors hover:border-navy/45 hover:bg-cream-deep disabled:cursor-not-allowed disabled:opacity-40"
           >
             <span aria-hidden="true">+</span>
           </button>
         </div>
-        <p id={ids("guest-hint")} className="mt-2 text-sm text-forest-soft">
+        <p id={ids("guest-hint")} className="mt-2 text-sm text-navy-soft">
           Please include yourself in this number.
         </p>
         <FieldError id={ids("guestCount-error")} message={errors.guestCount} />
@@ -470,14 +481,9 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
         />
       </div>
 
-      {/* Privacy and consent */}
-      <div className="rounded-xl border border-gold/40 bg-ivory-deep/70 p-4 sm:p-5">
-        <p className="text-sm leading-relaxed text-forest-soft">
-          <span className="font-semibold text-forest">Your privacy.</span> {eventConfig.organisation.shortName}{" "}
-          collects these details only to manage attendance at {eventConfig.nameInText} and to
-          communicate with you about this event.
-        </p>
-        <div className="mt-4 flex items-start gap-3">
+      {/* Consent, with the privacy notice one tap away */}
+      <div className="rounded-xl bg-cream/70 p-4 sm:p-5">
+        <div className="flex items-start gap-3">
           <input
             id={ids("consent")}
             name="consent"
@@ -493,14 +499,36 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
               }));
             }}
             aria-invalid={errors.consent ? true : undefined}
-            aria-describedby={describedBy("consent")}
+            aria-describedby={describedBy("consent", ids("privacy-note"))}
             disabled={submitting}
-            className="mt-0.5 size-5 shrink-0 cursor-pointer rounded accent-forest"
+            className="mt-0.5 size-5 shrink-0 cursor-pointer rounded accent-orange-deep"
           />
-          <label htmlFor={ids("consent")} className="cursor-pointer leading-snug text-forest">
-            I agree to be contacted about this event using the details provided.
-          </label>
+          <div className="leading-snug">
+            <label htmlFor={ids("consent")} className="cursor-pointer text-navy">
+              I agree to be contacted about this event using the details provided.
+            </label>{" "}
+            <button
+              type="button"
+              onClick={() => setShowPrivacy((open) => !open)}
+              aria-expanded={showPrivacy}
+              aria-controls={ids("privacy-note")}
+              className="inline font-semibold text-orange-text underline decoration-orange/50 decoration-2 underline-offset-4 hover:text-navy hover:decoration-navy"
+            >
+              Privacy notice
+            </button>
+          </div>
         </div>
+        <p
+          id={ids("privacy-note")}
+          hidden={!showPrivacy}
+          className="mt-3 border-l-[3px] border-orange pl-3 text-sm leading-relaxed text-navy-soft"
+        >
+          {eventConfig.organisation.shortName} collects your name, email address, contact number
+          and party size only to manage attendance at {eventConfig.nameInText} and to communicate
+          with you about this event, including confirming your RSVP. By ticking the box you
+          confirm you have read this notice. To change or remove your details, contact{" "}
+          {eventConfig.contact.name} on {eventConfig.contact.phoneDisplay}.
+        </p>
         <FieldError id={ids("consent-error")} message={errors.consent} />
       </div>
 
@@ -508,7 +536,7 @@ export function RsvpForm({ countries }: { countries: CountryOption[] }) {
         type="submit"
         disabled={submitting}
         aria-disabled={submitting}
-        className="flex w-full items-center justify-center gap-3 rounded-full bg-forest px-8 py-4 text-lg font-semibold text-ivory shadow-[0_8px_24px_-12px_rgb(19_38_25/0.6)] transition-colors hover:bg-forest-deep disabled:cursor-wait disabled:opacity-80"
+        className="flex w-full items-center justify-center gap-3 rounded-full bg-orange-deep px-8 py-4 text-lg font-semibold text-white shadow-[0_12px_28px_-12px_rgb(194_80_26/0.7)] transition-colors hover:bg-orange-text disabled:cursor-wait disabled:opacity-80"
       >
         {submitting ? (
           <>

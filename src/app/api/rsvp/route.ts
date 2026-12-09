@@ -1,6 +1,7 @@
 import { MESSAGES } from "@/lib/rsvp/messages";
 import { handleRsvpSubmission } from "@/lib/rsvp/submit";
 import { rateLimitKeyFor, supabaseRsvpStore } from "@/lib/supabase/rsvp-store";
+import { sendConfirmationEmail } from "@/lib/email/send";
 
 const MAX_BODY_BYTES = 8 * 1024;
 
@@ -46,7 +47,11 @@ export async function POST(request: Request) {
 
   const result = await handleRsvpSubmission(
     { body, rateLimitKey: rateLimitKeyFor(clientIp(request)) },
-    { store: supabaseRsvpStore, logError },
+    {
+      store: supabaseRsvpStore,
+      logError,
+      sendConfirmation: (to, details) => sendConfirmationEmail(to, details, logError),
+    },
   );
 
   return json(result.status, result.body);

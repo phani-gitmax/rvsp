@@ -30,7 +30,7 @@ describe("handleRsvpSubmission", () => {
       { store, now: () => NOW },
     );
 
-    expect(res).toEqual({ status: 200, body: { ok: true, firstName: "Asha", guestCount: 2 } });
+    expect(res).toEqual({ status: 200, body: { ok: true, firstName: "Asha", guestCount: 2, emailSent: false } });
     expect(store.createRsvp).toHaveBeenCalledWith({
       fullName: "Asha Rao",
       email: "asha@example.com",
@@ -39,6 +39,35 @@ describe("handleRsvpSubmission", () => {
       eventSlug: "elevate-2026",
       consentRecordedAt: NOW.toISOString(),
     });
+  });
+
+  it("sends a confirmation email to the normalised address after saving", async () => {
+    const store = makeStore();
+    const sendConfirmation = vi.fn().mockResolvedValue(true);
+    const res = await handleRsvpSubmission({ body, rateLimitKey: "k" }, { store, sendConfirmation });
+    expect(sendConfirmation).toHaveBeenCalledWith("asha@example.com", { firstName: "Asha", guestCount: 2 });
+    expect(res.body).toMatchObject({ ok: true, emailSent: true });
+  });
+
+  it("still confirms the RSVP when the email fails", async () => {
+    const logError = vi.fn();
+    const sendConfirmation = vi.fn().mockRejectedValue(new Error("boom"));
+    const res = await handleRsvpSubmission(
+      { body, rateLimitKey: "k" },
+      { store: makeStore(), sendConfirmation, logError },
+    );
+    expect(res).toMatchObject({ status: 200, body: { ok: true, emailSent: false } });
+    expect(logError).toHaveBeenCalledWith("email_failed");
+  });
+
+  it("does not email on a duplicate RSVP", async () => {
+    const sendConfirmation = vi.fn().mockResolvedValue(true);
+    const res = await handleRsvpSubmission(
+      { body, rateLimitKey: "k" },
+      { store: makeStore({ createRsvp: vi.fn().mockResolvedValue("duplicate") }), sendConfirmation },
+    );
+    expect(res.status).toBe(409);
+    expect(sendConfirmation).not.toHaveBeenCalled();
   });
 
   it("rejects invalid data without touching the database", async () => {

@@ -1,26 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette: warm ivory, deep forest green, restrained orange and gold */
-  --color-ivory: #fbf7ee;
-  --color-ivory-deep: #f3ebdb;
-  --color-parchment: #ece1cb;
-  --color-forest: #1e3a2b;
-  --color-forest-deep: #132619;
-  --color-forest-soft: #3d5747;
-  --color-orange: #d46a1f;
-  --color-orange-text: #a24b12;
-  --color-gold: #b8923f;
-  --color-gold-soft: #d9c08a;
-  --color-gold-text: #7d5f1e;
+  /* DEEP brand palette (from deepindia.org) */
+  --color-navy: #1a394e;
+  --color-navy-deep: #122838;
+  --color-navy-soft: #3e5666;
+  --color-orange: #f46c24; /* decorative: rules, line art, seal */
+  --color-orange-deep: #c2501a; /* buttons with white text (4.7:1) */
+  --color-orange-text: #b84a12; /* orange text on cream/white (4.8:1) */
+  --color-sun: #fcc40c;
+  --color-sun-soft: #fde59a;
+  --color-cream: #fff5e6;
+  --color-cream-deep: #fbe9cf;
+  --color-paper: #fffaf2;
   --color-error: #a12a1f;
   --color-error-bg: #fbeae6;
-  --color-success-bg: #eaf2ea;
+  --color-success-bg: #fff1dc;
 
-  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-draw: draw 2.4s cubic-bezier(0.4, 0, 0.2, 1) both;
 
   @keyframes rise {
     from {
@@ -32,6 +33,14 @@
       transform: none;
     }
   }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
 }
 
 @layer base {
@@ -41,15 +50,15 @@
   }
 
   body {
-    background-color: var(--color-ivory);
-    color: var(--color-forest);
+    background-color: var(--color-paper);
+    color: var(--color-navy);
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
   }
 
   ::selection {
-    background: var(--color-gold-soft);
-    color: var(--color-forest-deep);
+    background: var(--color-sun-soft);
+    color: var(--color-navy-deep);
   }
 
   :focus-visible {
@@ -75,36 +84,19 @@
   }
 }
 
-/* Paper-like backdrop for the invitation */
-.invitation-surface {
-  background:
-    radial-gradient(120% 70% at 50% 0%, rgb(217 192 138 / 0.3), transparent 60%),
-    radial-gradient(80% 60% at 100% 100%, rgb(212 106 31 / 0.07), transparent 70%),
-    var(--color-ivory);
+/* Soft paper texture, like the printed invitation */
+.paper {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(110% 60% at 0% 0%, rgb(252 196 12 / 0.1), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgb(244 108 36 / 0.07), transparent 60%);
 }
 
-/* Fine double rule framing the invitation card */
-.invitation-frame {
-  position: relative;
-}
-.invitation-frame::before,
-.invitation-frame::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-}
-.invitation-frame::before {
-  inset: 0;
-  border: 1px solid rgb(184 146 63 / 0.6);
-  border-radius: 1.5rem;
-}
-.invitation-frame::after {
-  inset: 6px;
-  border: 1px solid rgb(184 146 63 / 0.28);
-  border-radius: 1.2rem;
+/* Line-art strokes animate in once (pathLength=1 on each path) */
+.line-art path {
+  stroke-dasharray: 1;
 }
 
-/* Keep anchor targets clear of the top edge */
 [id] {
   scroll-margin-top: 1.25rem;
 }
