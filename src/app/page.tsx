@@ -207,9 +207,9 @@ export default function Home() {
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 text-center">
           <Wordmark variant="dark" className="w-[13rem]" />
           <p className="text-base leading-relaxed text-cream/90">
-            For enquiries or changes to your RSVP:{" "}
+            Questions or changes to your RSVP? Contact{" "}
             <span className="font-semibold whitespace-nowrap text-white">
-              {contact.name} · {contact.phoneDisplay}
+              {contact.name}, {contact.phoneDisplay}
             </span>
           </p>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
@@ -218,7 +218,8 @@ export default function Home() {
               className="inline-flex items-center justify-center gap-2 rounded-full border border-sun/70 px-6 py-3 font-semibold text-white transition-colors hover:bg-sun hover:text-navy"
             >
               <PhoneIcon />
-              Call {contact.name}
+              Call
+              <span className="sr-only"> {contact.name}</span>
             </a>
             <a
               href={contact.whatsappHref}
@@ -227,8 +228,8 @@ export default function Home() {
               className="inline-flex items-center justify-center gap-2 rounded-full border border-sun/70 px-6 py-3 font-semibold text-white transition-colors hover:bg-sun hover:text-navy"
             >
               <ChatIcon />
-              WhatsApp {contact.name}
-              <span className="sr-only">(opens WhatsApp)</span>
+              WhatsApp
+              <span className="sr-only"> {contact.name} (opens WhatsApp)</span>
             </a>
           </div>
           <div className="h-px w-24 bg-sun/50" aria-hidden="true" />
