@@ -90,23 +90,24 @@ export const eventConfig = {
   },
 
   evening: {
-    heading: "An evening dedicated to our work",
+    heading: "Twelve years of impact. One evening to honour it.",
     intro:
-      "DEEP ELEVATE 2026 brings together the donors, supporters, business leaders and professionals who have stood alongside DEEP Trust. Through a series of video presentations, we will share the work that twelve years of your support has made possible.",
+      "Every life DEEP Trust has touched began with someone who chose to believe in the work. DEEP ELEVATE 2026 brings together the donors, supporters, business leaders and professionals who made those twelve years possible, to celebrate what we have achieved together and to look ahead to what comes next.",
     highlights: [
       {
-        title: "Video presentations",
-        body: "A closer look at DEEP Trust’s work, presented through film.",
+        title: "Witness the journey",
+        body: "Through a series of films, see the moments and milestones that twelve years of your support has made possible.",
       },
       {
-        title: "Newsletters and booklets",
-        body: "Available on every table for you to read and take home.",
+        title: "Take the story home",
+        body: "Newsletters and booklets on every table capture the work in detail, to read, keep and share.",
       },
       {
-        title: "Ways to give",
-        body: "Donation forms will be on the tables for anyone who wishes to support the work.",
+        title: "Shape the next chapter",
+        body: "If you are moved to give, donation forms will be at your table. Every contribution carries the work further.",
       },
     ],
+    closing: "Your presence is part of the story.",
   },
 
   /** Organisation website, linked from the footer. */

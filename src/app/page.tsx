@@ -5,17 +5,12 @@ import { YearsSeal } from "@/components/YearsSeal";
 import {
   ArrowDownIcon,
   ArrowIcon,
-  BookIcon,
   ChatIcon,
-  FilmIcon,
-  HeartIcon,
   PhoneIcon,
   PinIcon,
 } from "@/components/icons";
 import { eventConfig, getDirectionsUrl, getTimeDisplay, getVenueLines } from "@/config/event";
 import { getCountryOptions } from "@/lib/rsvp/countries";
-
-const highlightIcons = [FilmIcon, BookIcon, HeartIcon];
 
 /** Renders the anniversary message with "12 years" emphasised, as on the printed card. */
 function AnniversaryMessage({ text }: { text: string }) {
@@ -144,39 +139,44 @@ export default function Home() {
         </section>
 
         {/* 5. About the evening */}
-        <section aria-labelledby="evening-title" className="bg-cream px-5 py-16 sm:px-10 sm:py-24">
+        <section
+          aria-labelledby="evening-title"
+          className="relative isolate overflow-hidden bg-navy px-5 py-20 text-cream sm:px-10 sm:py-28"
+        >
+          <LineArt className="pointer-events-none absolute inset-y-0 -left-24 -z-10 h-full w-72 opacity-20 sm:-left-10 sm:w-96" />
           <div className="mx-auto max-w-5xl">
-            <div className="max-w-2xl">
-              <p className="text-sm font-semibold tracking-[0.28em] text-orange-text uppercase">
-                The evening
-              </p>
+            <div className="max-w-3xl">
+              <p className="text-sm font-semibold tracking-[0.28em] text-sun uppercase">The evening</p>
               <h2
                 id="evening-title"
-                className="mt-3 font-display text-4xl leading-tight font-medium text-navy sm:text-5xl"
+                className="mt-4 font-display text-4xl leading-[1.1] font-medium text-white sm:text-6xl"
               >
                 {evening.heading}
               </h2>
-              <div className="mt-5 h-[3px] w-20 bg-orange" aria-hidden="true" />
-              <p className="mt-6 text-lg leading-relaxed text-navy-soft">{evening.intro}</p>
+              <div className="mt-6 h-[3px] w-20 bg-orange" aria-hidden="true" />
+              <p className="mt-7 text-lg leading-relaxed text-cream/90 sm:text-xl">{evening.intro}</p>
             </div>
 
-            <ul className="mt-12 grid gap-5 sm:grid-cols-3">
-              {evening.highlights.map((item, i) => {
-                const Icon = highlightIcons[i % highlightIcons.length]!;
-                return (
-                  <li
-                    key={item.title}
-                    className="rounded-2xl border-t-[3px] border-orange bg-white p-6 shadow-[0_16px_34px_-28px_rgb(26_57_78/0.5)]"
+            <ol className="mt-14 grid gap-10 sm:mt-20 sm:grid-cols-3 sm:gap-8">
+              {evening.highlights.map((item, i) => (
+                <li key={item.title} className="border-t border-sun/40 pt-6">
+                  <span
+                    className="block font-display text-6xl leading-none font-medium text-orange sm:text-7xl"
+                    aria-hidden="true"
                   >
-                    <span className="flex size-12 items-center justify-center rounded-full bg-sun/25 text-orange-text">
-                      <Icon />
-                    </span>
-                    <h3 className="mt-4 font-display text-2xl font-medium text-navy">{item.title}</h3>
-                    <p className="mt-2 leading-relaxed text-navy-soft">{item.body}</p>
-                  </li>
-                );
-              })}
-            </ul>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="mt-5 font-display text-2xl font-medium text-white sm:text-[1.75rem]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-3 leading-relaxed text-cream/85">{item.body}</p>
+                </li>
+              ))}
+            </ol>
+
+            <p className="mt-16 text-center font-display text-2xl text-sun italic sm:mt-20 sm:text-3xl">
+              {evening.closing}
+            </p>
           </div>
         </section>
 

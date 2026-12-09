@@ -74,31 +74,8 @@ export function ChatIcon(props: IconProps) {
   );
 }
 
-export function FilmIcon(props: IconProps) {
-  return (
-    <svg {...base} {...props}>
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="m10 9.5 4.5 2.5-4.5 2.5Z" />
-    </svg>
-  );
-}
 
-export function BookIcon(props: IconProps) {
-  return (
-    <svg {...base} {...props}>
-      <path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5Z" />
-      <path d="M12 6.5v13" />
-    </svg>
-  );
-}
 
-export function HeartIcon(props: IconProps) {
-  return (
-    <svg {...base} {...props}>
-      <path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10Z" />
-    </svg>
-  );
-}
 
 export function CheckIcon(props: IconProps) {
   return (
