@@ -49,6 +49,20 @@ export interface SubmissionDeps {
     to: string,
     details: { firstName: string; guestCount: number },
   ) => Promise<boolean>;
+  /**
+   * Copies the saved RSVP to an external sheet (e.g. Google Sheets).
+   * Must not throw; the RSVP stands even if the copy fails.
+   */
+  recordToSheet?: (row: SheetRow) => Promise<boolean>;
+}
+
+/** One saved RSVP as copied to the organisers' sheet. */
+export interface SheetRow {
+  submittedAt: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  guestCount: number;
 }
 
 /** Error codes from our store are safe to log; anything else is dropped. */
@@ -61,7 +75,7 @@ function safeCode(error: unknown): string {
 
 export async function handleRsvpSubmission(
   request: SubmissionRequest,
-  { store, now = () => new Date(), logError = () => {}, sendConfirmation }: SubmissionDeps,
+  { store, now = () => new Date(), logError = () => {}, sendConfirmation, recordToSheet }: SubmissionDeps,
 ): Promise<SubmissionResponse> {
   const body = request.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -102,12 +116,13 @@ export async function handleRsvpSubmission(
   }
 
   let outcome: CreateRsvpOutcome;
+  const submittedAt = now().toISOString();
   try {
     outcome = await store.createRsvp({
       ...result.data,
       eventSlug: eventConfig.slug,
       // Consent is recorded by the server at the moment of submission.
-      consentRecordedAt: now().toISOString(),
+      consentRecordedAt: submittedAt,
     });
   } catch (error) {
     logError(`insert_failed${safeCode(error)}`);
@@ -122,17 +137,23 @@ export async function handleRsvpSubmission(
   }
 
   const firstName = getFirstName(result.data.fullName);
-  let emailSent = false;
-  if (sendConfirmation) {
-    try {
-      emailSent = await sendConfirmation(result.data.email, {
-        firstName,
-        guestCount: result.data.guestCount,
-      });
-    } catch {
-      logError("email_failed");
-    }
-  }
+  const { fullName, email, phone, guestCount } = result.data;
+
+  // Email and sheet copy run side by side; neither can undo the saved RSVP.
+  const [emailSent] = await Promise.all([
+    sendConfirmation
+      ? sendConfirmation(email, { firstName, guestCount }).catch(() => {
+          logError("email_failed");
+          return false;
+        })
+      : Promise.resolve(false),
+    recordToSheet
+      ? recordToSheet({ submittedAt, fullName, email, phone, guestCount }).catch(() => {
+          logError("sheet_failed");
+          return false;
+        })
+      : Promise.resolve(false),
+  ]);
 
   return {
     status: 200,

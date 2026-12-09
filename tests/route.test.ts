@@ -12,6 +12,8 @@ vi.mock("@/lib/supabase/rsvp-store", () => ({
 
 const sendConfirmationEmail = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/email/send", () => ({ sendConfirmationEmail }));
+const recordRsvpToSheet = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/sheets/sync", () => ({ recordRsvpToSheet }));
 
 const { POST } = await import("@/app/api/rsvp/route");
 
@@ -39,6 +41,7 @@ beforeEach(() => {
   store.hitRateLimit.mockReset().mockResolvedValue(true);
   store.createRsvp.mockReset().mockResolvedValue("created");
   sendConfirmationEmail.mockReset().mockResolvedValue(false);
+  recordRsvpToSheet.mockReset().mockResolvedValue(false);
 });
 
 describe("POST /api/rsvp", () => {

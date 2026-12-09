@@ -146,6 +146,8 @@ The migration creates:
 | `RESEND_API_KEY` | For email | Server only. Alternative: a Resend API key. Without either key, no confirmation emails are sent. |
 | `RSVP_EMAIL_FROM` | For email | Sender, e.g. `DEEP Trust <events@deepindia.org>`. The domain must be authenticated with the provider. |
 | `RSVP_EMAIL_REPLY_TO` | No | Address that guest replies go to. |
+| `GOOGLE_SHEETS_WEBHOOK_URL` | No | Server only. Apps Script web app URL; each new RSVP is appended to the sheet. |
+| `GOOGLE_SHEETS_WEBHOOK_SECRET` | No | Server only. Shared secret; must match `SECRET` in `Code.gs`. |
 
 \* Set either `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY`.
 
@@ -231,6 +233,23 @@ requires a Supabase login with access to the project.
   select count(*) as rsvps, sum(guest_count) as total_guests
   from public.rsvps where event_slug = 'elevate-2026';
   ```
+
+**Live Google Sheet (optional):** each new RSVP can be copied into a Google
+Sheet automatically.
+
+1. Create a Google Sheet (e.g. "DEEP Elevate 2026 RSVPs") and keep it private.
+2. Open **Extensions → Apps Script**, replace the code with
+   [`integrations/google-sheets/Code.gs`](integrations/google-sheets/Code.gs), and set `SECRET`.
+3. Run `setup` once from the editor and allow the permissions it asks for.
+4. **Deploy → New deployment → Web app**: *Execute as* **Me**, *Who has access* **Anyone**.
+   Copy the web app URL.
+5. In Vercel, set `GOOGLE_SHEETS_WEBHOOK_URL` (the URL) and `GOOGLE_SHEETS_WEBHOOK_SECRET`
+   (the same secret), then redeploy.
+
+The sheet is a copy: edits there do not change the database, and changes made in
+Supabase are not pushed back. RSVPs saved before the sheet was connected can be
+added by pasting a CSV export from Supabase. The web app only appends rows when the
+secret matches; anyone with the sheet itself can see guest details, so share it carefully.
 
 **Changing an RSVP** (when a guest contacts Phani): edit the row in Table
 Editor; `updated_at` updates automatically. To let someone re-submit, delete

@@ -60,14 +60,38 @@ describe("handleRsvpSubmission", () => {
     expect(logError).toHaveBeenCalledWith("email_failed");
   });
 
-  it("does not email on a duplicate RSVP", async () => {
-    const sendConfirmation = vi.fn().mockResolvedValue(true);
+  it("copies the saved RSVP to the sheet with normalised details", async () => {
+    const recordToSheet = vi.fn().mockResolvedValue(true);
+    await handleRsvpSubmission({ body, rateLimitKey: "k" }, { store: makeStore(), recordToSheet, now: () => NOW });
+    expect(recordToSheet).toHaveBeenCalledWith({
+      submittedAt: NOW.toISOString(),
+      fullName: "Asha Rao",
+      email: "asha@example.com",
+      phone: "+919876543210",
+      guestCount: 2,
+    });
+  });
+
+  it("still confirms the RSVP when the sheet copy fails", async () => {
+    const logError = vi.fn();
     const res = await handleRsvpSubmission(
       { body, rateLimitKey: "k" },
-      { store: makeStore({ createRsvp: vi.fn().mockResolvedValue("duplicate") }), sendConfirmation },
+      { store: makeStore(), recordToSheet: vi.fn().mockRejectedValue(new Error("x")), logError },
+    );
+    expect(res.status).toBe(200);
+    expect(logError).toHaveBeenCalledWith("sheet_failed");
+  });
+
+  it("does not email on a duplicate RSVP", async () => {
+    const sendConfirmation = vi.fn().mockResolvedValue(true);
+    const recordToSheet = vi.fn().mockResolvedValue(true);
+    const res = await handleRsvpSubmission(
+      { body, rateLimitKey: "k" },
+      { store: makeStore({ createRsvp: vi.fn().mockResolvedValue("duplicate") }), sendConfirmation, recordToSheet },
     );
     expect(res.status).toBe(409);
     expect(sendConfirmation).not.toHaveBeenCalled();
+    expect(recordToSheet).not.toHaveBeenCalled();
   });
 
   it("rejects invalid data without touching the database", async () => {
