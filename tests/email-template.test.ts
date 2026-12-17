@@ -6,9 +6,9 @@ const SITE = "https://rvsp-eight.vercel.app/";
 describe("buildConfirmationEmail", () => {
   it("includes the event details, directions and contact", () => {
     const { subject, html, text } = buildConfirmationEmail({ firstName: "Asha", guestCount: 2 }, SITE);
-    expect(subject).toBe("You’re confirmed: DEEP Elevate 2026 · 19 December");
+    expect(subject).toBe("You’re confirmed: DEEP Elevate 2026 · 26 December");
     for (const part of [text, html]) {
-      expect(part).toContain("Saturday, 19 December 2026");
+      expect(part).toContain("Saturday, 26 December 2026");
       expect(part).toContain("6:00 pm onwards IST");
       expect(part).toContain("Hotel Daspalla, Hyderabad");
       expect(part).toContain("https://maps.app.goo.gl/tRrTLB1LzLf3SZF67");

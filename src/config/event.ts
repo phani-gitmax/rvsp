@@ -36,11 +36,11 @@ export const eventConfig = {
 
   date: {
     /** ISO date (YYYY-MM-DD) of the event, local to `timezone`. */
-    iso: "2026-12-19",
-    display: "Saturday, 19 December 2026",
-    short: "19 December 2026",
-    /** Used in the RSVP confirmation: "...welcoming you on 19 December." */
-    dayMonth: "19 December",
+    iso: "2026-12-26",
+    display: "Saturday, 26 December 2026",
+    short: "26 December 2026",
+    /** Used in the RSVP confirmation: "...welcoming you on 26 December." */
+    dayMonth: "26 December",
   },
 
   time: {
@@ -119,9 +119,9 @@ export const eventConfig = {
   seo: {
     title: "DEEP Elevate 2026 | Invitation & RSVP",
     description:
-      "Join DEEP Trust as we celebrate 12 years of transforming lives together. 19 December 2026, 6:00 pm onwards, Hotel Daspalla, Hyderabad. Confirm your attendance.",
+      "Join DEEP Trust as we celebrate 12 years of transforming lives together. 26 December 2026, 6:00 pm onwards, Hotel Daspalla, Hyderabad. Confirm your attendance.",
     ogImageAlt:
-      "DEEP ELEVATE 2026 — 19 December 2026, 6:00 pm onwards, Hotel Daspalla, Hyderabad",
+      "DEEP ELEVATE 2026 — 26 December 2026, 6:00 pm onwards, Hotel Daspalla, Hyderabad",
   },
 } as const;
 

@@ -5,7 +5,7 @@ import { getDirectionsUrl, getTimeDisplay, getVenueLines, eventConfig } from "@/
 describe("successMessage", () => {
   it("uses the singular for one guest", () => {
     expect(successMessage("Asha", 1)).toBe(
-      "Thank you, Asha! Your RSVP for DEEP Elevate 2026 is confirmed for 1 guest, including you. We look forward to welcoming you on 19 December.",
+      "Thank you, Asha! Your RSVP for DEEP Elevate 2026 is confirmed for 1 guest, including you. We look forward to welcoming you on 26 December.",
     );
   });
 

@@ -3,7 +3,7 @@
 The invitation and RSVP website for **DEEP ELEVATE 2026**, hosted by DEEP Trust
 (Disease Eradication through Education and Prevention Trust).
 
-- **Event:** Saturday, 19 December 2026, 6:00 pm onwards (IST)
+- **Event:** Saturday, 26 December 2026, 6:00 pm onwards (IST)
 - **Venue:** Hotel Daspalla, Hyderabad
 - **RSVP contact:** Phani · +91 8169161478
 
